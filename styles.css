@@ -78,6 +78,13 @@ h1 { font-size: clamp(2.25rem, 4.2vw, 3.1rem); line-height: 1.15; letter-spacing
 .full { width: 100%; }
 section[id] { margin-top: clamp(2rem, 3.5vw, 3rem); scroll-margin-top: 1.25rem; }
 .section-head { margin-bottom: 1rem; }
+.practice-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem; }
+.practice-heading a { color: var(--green); font-size: .94rem; }
+.feeder { margin-bottom: 1rem; border-radius: 12px; padding: .8rem; background: #f2f7f5; }
+.feeder figcaption { font-weight: 650; font-size: .95rem; }
+.feeder svg { display: block; margin: .35rem auto; width: min(100%, 540px); font-size: 18px; font-weight: 600; color: var(--green); }
+.feeder p, .answer-origin { font-size: .9rem; color: var(--muted); }
+.answer-origin { margin-top: .65rem; }
 h2 { font-size: clamp(1.5rem, 3.4vw, 1.9rem); letter-spacing: -.035em; line-height: 1.25; }
 .section-head p { margin-top: .5rem; color: var(--muted); }
 .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: end; gap: 1rem; padding: 1rem; background: #e8f0ed; border: 1px solid var(--line); border-radius: 15px; }
@@ -89,6 +96,7 @@ h2 { font-size: clamp(1.5rem, 3.4vw, 1.9rem); letter-spacing: -.035em; line-heig
 .question-card { scroll-margin-top: 1rem; padding: clamp(1rem, 3.4vw, 2rem); }
 .question-meta { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; color: var(--green); font-size: .85rem; font-weight: 720; }
 .question-meta span { padding: .24rem .6rem; border-radius: 30px; background: #eaf3ef; }
+#question-source { background: #ecf9c7; }
 #question-title { font-size: clamp(1.2rem, 2.7vw, 1.58rem); line-height: 1.43; margin-bottom: 1.05rem; }
 .options { border: 0; padding: 0; margin: 0; display: grid; gap: .55rem; min-inline-size: 0; }
 .option { display: flex; align-items: center; gap: .7rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 9px; min-height: 52px; cursor: pointer; }
@@ -139,6 +147,7 @@ dialog h2 { font-size: 1.45rem; margin-bottom: .3rem; }
 .source { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; }
 .source .description { margin: .15rem 0 .6rem; }
 .train { margin-top: auto; }
+.train + .train { margin-top: 0; }
 @media (max-width: 925px) {
   .hero { gap: 4%; }
   .sources { grid-template-columns: repeat(2, minmax(0, 1fr)); }

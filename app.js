@@ -1,6 +1,8 @@
 const byId = id => document.getElementById(id);
 const letters = ["A", "B", "C", "D"];
 const storageKey = "on-tap-htccd:v1";
+const set80Key = "on-tap-htccd:bo-80";
+const openedSet80 = new URLSearchParams(location.search).get("bo") === "80";
 const chapterFilter = byId("chapter");
 const sourceFilter = byId("source");
 const content = byId("question-content");
@@ -15,22 +17,32 @@ function element(tag, text, className) {
   return node;
 }
 
-function matching({ chapter, source, reviewType }) {
-  return questions.filter(q => (chapter === "all" || String(q.chapter) === chapter) &&
+function isFullSet80(filters) {
+  return filters.source === "s80" && filters.chapter === "all" && !filters.legacy;
+}
+
+function matching({ chapter, source, reviewType, legacy }) {
+  const pool = legacy ? previousQuestions : questions;
+  return pool.filter(q => (chapter === "all" || String(q.chapter) === chapter) &&
     (!reviewType || q.type === reviewType) &&
-    (source === "all" || (q.reference || "slides") === source));
+    (source === "all" || (q.group || q.reference || "slides") === source));
 }
 
 function newAttempt() {
-  return { chapter: "all", source: "all", current: 0, answers: {}, submitted: false };
+  return { version: 3, chapter: "all", source: "all", current: 0, answers: {}, submitted: false };
 }
 
 function loadAttempt() {
   const quiz = newAttempt();
+  if (openedSet80) quiz.source = "s80";
   try {
-    const saved = JSON.parse(localStorage.getItem(storageKey));
+    const saved = JSON.parse(localStorage.getItem(openedSet80 ? set80Key : storageKey));
     if (!saved) return quiz;
     const filters = { chapter: saved.chapter, source: saved.source ?? "all" };
+    if (saved.legacy || (saved.version !== 3 && (saved.submitted || Object.keys(saved.answers ?? {}).length))) {
+      filters.legacy = true;
+    }
+    if (isFullSet80(filters) !== openedSet80) return quiz;
     // Preserve the score of a completed quiz from before the two banks were combined.
     const oldType = saved.reviewType ?? saved.type;
     const wasFiltered = oldType === "L" || oldType === "T";
@@ -52,7 +64,7 @@ function loadAttempt() {
     quiz.submitted = saved.submitted === true;
     return quiz;
   } catch {
-    return newAttempt();
+    return quiz;
   }
 }
 
@@ -62,7 +74,7 @@ const slides = sources.find(source => source.id === "slides");
 
 function save() {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(attempt));
+    localStorage.setItem(isFullSet80(attempt) ? set80Key : storageKey, JSON.stringify(attempt));
   } catch {
     // Storage can be disabled in private browsing.
   }
@@ -159,11 +171,17 @@ function renderExplanation(q) {
   }
   explanation.append(element("h4", heading), element("p", q.explanation));
   const references = element("div", null, "references");
-  references.append(referenceLink(slides, q.pages));
+  if (q.number) {
+    const origin = q.hasPdfKey ? "Đáp án khớp với bảng trong PDF." :
+      "Lời giải bổ sung. Bảng đáp án trong PDF thiếu câu này.";
+    explanation.append(element("p", origin, "answer-origin"));
+  }
   if (q.reference) {
     const source = sources.find(item => item.id === q.reference);
     references.append(referenceLink(source, q.sourcePages));
+    if (q.number) references.append(sourceLink("Bảng đáp án · Trang PDF 11", source.pdf + "#page=11"));
   }
+  if (q.pages) references.append(referenceLink(slides, q.pages));
   explanation.append(references);
   content.append(explanation);
 }
@@ -171,6 +189,10 @@ function renderExplanation(q) {
 function render() {
   const q = active[attempt.current];
   const pos = attempt.current + 1;
+  const badge = byId("question-source");
+  badge.textContent = q.number ? `Bộ 80 · Câu ${q.number}` : q.group === "extended" ? "Bài mở rộng" : "";
+  badge.hidden = !badge.textContent;
+  byId("feeder").hidden = !q.showCircuit;
   byId("question-topic").textContent = `Ch. ${q.chapter} · ${topics[q.chapter - 1]}`;
   const title = element("h3", `Câu ${pos}/${active.length}. ${q.prompt}`);
   title.id = "question-title";
@@ -223,8 +245,14 @@ function updateFilterStatus() {
   const filters = selectedFilters();
   const count = matching(filters).length;
   const pending = Object.keys(filters).some(key => filters[key] !== attempt[key]);
+  const fullSet = isFullSet80(attempt);
+  const shortcut = byId("full-set");
+  shortcut.textContent = fullSet ? "← Về ngân hàng câu hỏi" : "Luyện trọn bộ 80 câu →";
+  shortcut.href = fullSet ? "?#luyen-tap" : "?bo=80#luyen-tap";
   let message = `Đang luyện ${active.length} câu.`;
+  if (fullSet) message = "Đủ 80 câu theo thứ tự trong PDF. Mỗi câu có lời giải sau khi nộp bài.";
   if (attempt.submitted) message = `Đã nộp bài gồm ${active.length} câu.`;
+  if (attempt.legacy) message += " Đây là bài đã lưu từ bản cũ. Chọn Tạo bài luyện để dùng ngân hàng mới.";
   if (pending) message = `${count} câu phù hợp. Bấm Tạo bài luyện để áp dụng.`;
   if (!count) message = "Chưa có câu phù hợp. Hãy đổi chủ đề hoặc nguồn.";
   byId("filter-status").textContent = message;
@@ -242,6 +270,10 @@ function start(filters) {
   if (!items.length) return;
   active = items;
   attempt = { ...newAttempt(), ...filters };
+  const url = new URL(location.href);
+  if (isFullSet80(attempt)) url.searchParams.set("bo", "80");
+  else url.searchParams.delete("bo");
+  if (url.protocol !== "file:") history.replaceState(null, "", url);
   resetFilters();
   goTo(0);
 }
@@ -264,7 +296,7 @@ function sourceCard(source) {
   const count = matching({ ...newAttempt(), source: source.id }).length;
   if (count) {
     const name = source.id === "slides" ? "Chỉ từ bài giảng" : source.name;
-    sourceFilter.add(new Option(name, source.id));
+    sourceFilter.add(new Option(`${name} · ${count} câu`, source.id));
     const train = element("button", `Luyện ${count} câu →`, "train");
     train.type = "button";
     train.addEventListener("click", () => {
@@ -273,6 +305,18 @@ function sourceCard(source) {
       requestQuiz();
     });
     card.append(train);
+    if (source.id === "s80") {
+      const extraCount = matching({ chapter: "all", source: "extended" }).length;
+      sourceFilter.add(new Option(`Bài mở rộng từ bộ 80 · ${extraCount} câu`, "extended"));
+      const extra = element("button", `Luyện ${extraCount} câu mở rộng →`, "train");
+      extra.type = "button";
+      extra.addEventListener("click", () => {
+        chapterFilter.value = "all";
+        sourceFilter.value = "extended";
+        requestQuiz();
+      });
+      card.append(extra);
+    }
   }
   return card;
 }

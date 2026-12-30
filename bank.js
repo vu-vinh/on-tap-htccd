@@ -8,7 +8,7 @@ const sources = [
   { id: "slides", name: "Bài giảng HTCCĐ", type: "PDF · 442 trang", pdf: "./bai-giang-htccd.pdf",
     note: "TS. Nguyễn Đức Tuyên · 11 chương. Bấm số trang trong lời giải để mở phần tương ứng của bài giảng." },
   { id: "s80", name: "Ôn tập 80 câu", type: "PDF · 11 trang · Studocu", pdf: "./on-tap-80-cau.pdf",
-    note: "Nguồn điện, phụ tải, mạch ba pha và bài tính trên tuyến A–B–C." },
+    note: "Đủ câu 1–80 theo thứ tự PDF. Mỗi câu có lời giải. Bảng đáp án gốc có 64 câu, 16 câu còn lại được giải bổ sung." },
   { id: "sa4", name: "Ôn tập trắc nghiệm HTCCĐ A4", type: "PDF · 8 trang · Studocu", pdf: "./on-tap-a4.pdf",
     note: "Khái niệm lưới điện, sơ đồ cấp điện, kinh tế và chọn thiết bị." },
   { id: "sample", name: "Bài tập mẫu về tổn thất", type: "PDF · 10 trang · Studocu", pdf: "./bai-tap-ton-that.pdf",
@@ -132,6 +132,14 @@ const rows = [
   [11, "T", "Một phân xưởng dài 30 m, rộng 18 m. Suất công suất chiếu sáng tính toán đã cho là 12 W/m². Phụ tải chiếu sáng bằng bao nhiêu?", "5,40 kW|6,48 kW|12,96 kW|64,80 kW", 1, "Diện tích sàn bằng 30 × 18 = 540 m². Pcs = 12 × 540 = 6 480 W = 6,48 kW.", "439–440", "s80", "8"]
 ];
 
-const questions = rows.map(([chapter, type, prompt, choices, answer, explanation, pages, reference, sourcePages], index) => ({
+const previousQuestions = rows.map(([chapter, type, prompt, choices, answer, explanation, pages, reference, sourcePages], index) => ({
   id: index + 1, chapter, type, prompt, choices: choices.split("|"), answer, explanation, pages, reference, sourcePages
 }));
+
+// Các bài 60, 70–73 trước đây lần lượt trùng bài 49, 31, 34, 35, 38 của đề.
+// Vẫn giữ dữ liệu cũ để người đã nộp bài xem lại đúng lựa chọn và điểm.
+const replacedIds = new Set([60, 70, 71, 72, 73]);
+const otherQuestions = previousQuestions.filter(q => !replacedIds.has(q.id)).map(q =>
+  q.reference === "s80" ? { ...q, group: "extended" } : q
+);
+const questions = [...questions80, ...otherQuestions];

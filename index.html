@@ -6,9 +6,10 @@
   <meta name="description" content="Ôn tập Hệ thống cung cấp điện qua câu hỏi lý thuyết, bài tính và lời giải.">
   <meta name="theme-color" content="#10343a">
   <title>Ôn tập HTCCĐ · EE3426</title>
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <script defer src="./bank.js?v=2"></script>
-  <script defer src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script defer src="./bo-80.js?v=3"></script>
+  <script defer src="./bank.js?v=3"></script>
+  <script defer src="./app.js?v=3"></script>
 </head>
 <body>
   <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -36,7 +37,10 @@
       </figure>
     </section>
     <section id="luyen-tap" aria-labelledby="practice-title">
-      <div class="section-head"><h2 id="practice-title">Ngân hàng câu hỏi</h2></div>
+      <div class="section-head practice-heading">
+        <h2 id="practice-title">Ngân hàng câu hỏi</h2>
+        <a id="full-set" class="button secondary" href="?bo=80#luyen-tap">Luyện trọn bộ 80 câu →</a>
+      </div>
       <form id="setup" class="filters">
         <label>Chủ đề<select id="chapter"><option value="all">Tất cả chương</option></select></label>
         <label>Nguồn câu hỏi<select id="source"><option value="all">Tất cả tài liệu</option></select></label>
@@ -47,7 +51,24 @@
       <div id="practice-grid" class="practice-grid" hidden>
         <article id="question-card" class="card question-card" aria-labelledby="question-title">
           <div id="result" class="result" tabindex="-1" hidden></div>
-          <div class="question-meta"><span id="question-topic"></span></div>
+          <div class="question-meta"><span id="question-source" hidden></span><span id="question-topic"></span></div>
+          <figure id="feeder" class="feeder" hidden>
+            <figcaption>Sơ đồ dùng cho câu 30–38 của bộ 80 câu</figcaption>
+            <svg viewBox="0 0 428 125" role="img" aria-label="Nguồn A có điện áp dây 400 V. Tổng trở mỗi pha của AB là 3 cộng j1 ôm, BC là 2 cộng j1 ôm. Tải tại B là 2 cộng j1 kVA, tại C là 1 cộng j0,5 kVA.">
+              <g stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round">
+                <circle cx="23" cy="51" r="14"/>
+                <path d="M13 51q5 -12 10 0t10 0 M37 51H372 M188 51V93m-5-7 5 7 5-7 M358 51V93m-5-7 5 7 5-7"/>
+                <path d="M48 40V62 M188 40V62 M358 40V62" stroke-width="4"/>
+              </g>
+              <g fill="currentColor" text-anchor="middle">
+                <text x="48" y="26">A</text><text x="188" y="26">B</text><text x="358" y="26">C</text>
+                <text x="118" y="40">3 + j1 Ω</text><text x="273" y="40">2 + j1 Ω</text>
+                <text x="39" y="88">400 V</text>
+                <text x="188" y="117">2 + j1 kVA</text><text x="358" y="117">1 + j0,5 kVA</text>
+              </g>
+            </svg>
+            <p>Lưới ba pha cân bằng, tổng trở tính cho mỗi pha. Dùng điện áp dây 400 V và bỏ qua tổn thất khi cộng phụ tải.</p>
+          </figure>
           <div id="question-content"></div>
           <div class="question-nav">
             <button type="button" class="button secondary" id="prev"><span aria-hidden="true">←</span> Câu trước</button>
