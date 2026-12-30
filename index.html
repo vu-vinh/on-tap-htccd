@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ôn tập Hệ thống cung cấp điện qua câu hỏi lý thuyết, bài tính và lời giải.">
+  <meta name="theme-color" content="#10343a">
+  <title>Ôn tập HTCCĐ · EE3426</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./bank.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Chuyển đến nội dung</a>
+  <header class="header">
+    <div class="shell topbar">
+      <a class="brand" href="#main"><span class="brand-icon" aria-hidden="true">ϟ</span> Ôn tập HTCCĐ</a>
+      <nav aria-label="Điều hướng chính"><a href="#luyen-tap">Luyện tập</a><a href="#tai-lieu">Tài liệu</a></nav>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    <section class="hero" aria-labelledby="site-title">
+      <div class="hero-inner">
+        <p class="course">EE3426 &nbsp; / &nbsp; 11 chương</p>
+        <h1 id="site-title">Hệ thống cung cấp điện</h1>
+        <p>Chọn một chủ đề hoặc làm trọn bộ. Nộp bài để xem điểm và lời giải kèm trang tham khảo.</p>
+        <ul class="hero-stats" aria-label="Số lượng câu hỏi">
+          <li><strong id="total-count"></strong> Câu hỏi</li>
+          <li><strong id="theory-count"></strong> Lý thuyết</li>
+          <li><strong id="calc-count"></strong> Tính toán</li>
+        </ul>
+      </div>
+      <figure class="chart" aria-label="Đồ thị phụ tải ngày minh họa. 10 kW từ 0 đến 6 giờ, 60 kW từ 6 đến 14 giờ và 20 kW từ 14 đến 24 giờ.">
+        <figcaption>Đồ thị phụ tải ngày <span>kW</span></figcaption>
+        <div class="plot" aria-hidden="true">
+          <div class="step"><span>10</span></div>
+          <div class="step"><span>60</span></div>
+          <div class="step"><span>20</span></div>
+        </div>
+        <div class="axis" aria-hidden="true"><span>0h</span><span>6h</span><span>14h</span><span>24h</span></div>
+      </figure>
+    </section>
+    <section id="luyen-tap" aria-labelledby="practice-title">
+      <div class="section-head"><h2 id="practice-title">Ngân hàng câu hỏi</h2></div>
+      <form id="setup" class="filters">
+        <label>Chủ đề<select id="chapter"><option value="all">Tất cả chương</option></select></label>
+        <label>Dạng câu hỏi<select id="type"><option value="all">Lý thuyết và tính toán</option><option value="L">Lý thuyết</option><option value="T">Tính toán</option></select></label>
+        <label>Nguồn câu hỏi<select id="source"><option value="all">Tất cả tài liệu</option></select></label>
+        <button class="button primary" type="submit">Tạo bài luyện</button>
+      </form>
+      <p id="filter-status" class="status" role="status"></p>
+      <noscript>Bật JavaScript để làm và chấm bài trắc nghiệm.</noscript>
+      <div id="practice-grid" class="practice-grid" hidden>
+        <article id="question-card" class="card question-card" aria-labelledby="question-title">
+          <div id="result" class="result" tabindex="-1" hidden></div>
+          <div class="question-meta"><span id="question-type"></span><span id="question-topic"></span></div>
+          <div id="question-content"></div>
+          <div class="question-nav">
+            <button type="button" class="button secondary" id="prev"><span aria-hidden="true">←</span> Câu trước</button>
+            <button type="button" class="button primary" id="next">Câu sau <span aria-hidden="true">→</span></button>
+          </div>
+        </article>
+        <aside class="card progress-card" aria-label="Tiến độ bài luyện">
+          <h3 id="progress-title">Tiến độ</h3>
+          <p id="progress-text" aria-live="polite"></p>
+          <progress id="progress" aria-label="Số câu đã trả lời"></progress>
+          <button type="button" class="jump" id="jump" hidden></button>
+          <div id="navigator" class="navigator" aria-label="Chọn câu hỏi"></div>
+          <button class="button primary full" type="button" id="submit">Nộp bài</button>
+          <p id="submit-note" class="note" role="status"></p>
+        </aside>
+      </div>
+    </section>
+    <section id="tai-lieu" aria-labelledby="source-title">
+      <div class="section-head"><h2 id="source-title">Tài liệu nguồn</h2>
+        <p>Đối chiếu lời giải theo số trang PDF, tính cả bìa. Một số bài đã được đổi số liệu để luyện tập.</p>
+        <a href="https://drive.google.com/drive/folders/1xmxfMAPP_1CZrjouDORskpG9leHR9alx" target="_blank" rel="noopener noreferrer">Mở thư mục Google Drive ↗</a>
+      </div>
+      <div class="sources" id="sources"></div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>EE3426 · Hệ thống cung cấp điện</span><a href="#main">Về đầu trang ↑</a></footer>
+  <dialog id="replace-dialog" aria-labelledby="replace-title">
+    <form method="dialog">
+      <h2 id="replace-title">Tạo bài luyện mới?</h2>
+      <p>Các câu trả lời của bài đang làm sẽ bị xóa.</p>
+      <div class="question-nav"><button class="button secondary" value="cancel" autofocus>Tiếp tục bài hiện tại</button><button class="button primary" value="replace">Tạo bài mới</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
