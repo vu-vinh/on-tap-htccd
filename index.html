@@ -6,9 +6,9 @@
   <meta name="description" content="Ôn tập Hệ thống cung cấp điện qua câu hỏi lý thuyết, bài tính và lời giải.">
   <meta name="theme-color" content="#10343a">
   <title>Ôn tập HTCCĐ · EE3426</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script defer src="./bank.js"></script>
-  <script defer src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script defer src="./bank.js?v=2"></script>
+  <script defer src="./app.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Chuyển đến nội dung</a>
@@ -21,14 +21,9 @@
   <main id="main" class="shell">
     <section class="hero" aria-labelledby="site-title">
       <div class="hero-inner">
-        <p class="course">EE3426 &nbsp; / &nbsp; 11 chương</p>
+        <p class="course">EE3426 &nbsp; / &nbsp; 11 chương &nbsp; / &nbsp; <span id="total-count"></span> câu hỏi</p>
         <h1 id="site-title">Hệ thống cung cấp điện</h1>
-        <p>Chọn một chủ đề hoặc làm trọn bộ. Nộp bài để xem điểm và lời giải kèm trang tham khảo.</p>
-        <ul class="hero-stats" aria-label="Số lượng câu hỏi">
-          <li><strong id="total-count"></strong> Câu hỏi</li>
-          <li><strong id="theory-count"></strong> Lý thuyết</li>
-          <li><strong id="calc-count"></strong> Tính toán</li>
-        </ul>
+        <p>Làm bao nhiêu câu tùy bạn. Nộp bài bất cứ lúc nào để xem điểm, lời giải và trang tài liệu tham khảo.</p>
       </div>
       <figure class="chart" aria-label="Đồ thị phụ tải ngày minh họa. 10 kW từ 0 đến 6 giờ, 60 kW từ 6 đến 14 giờ và 20 kW từ 14 đến 24 giờ.">
         <figcaption>Đồ thị phụ tải ngày <span>kW</span></figcaption>
@@ -44,7 +39,6 @@
       <div class="section-head"><h2 id="practice-title">Ngân hàng câu hỏi</h2></div>
       <form id="setup" class="filters">
         <label>Chủ đề<select id="chapter"><option value="all">Tất cả chương</option></select></label>
-        <label>Dạng câu hỏi<select id="type"><option value="all">Lý thuyết và tính toán</option><option value="L">Lý thuyết</option><option value="T">Tính toán</option></select></label>
         <label>Nguồn câu hỏi<select id="source"><option value="all">Tất cả tài liệu</option></select></label>
         <button class="button primary" type="submit">Tạo bài luyện</button>
       </form>
@@ -53,7 +47,7 @@
       <div id="practice-grid" class="practice-grid" hidden>
         <article id="question-card" class="card question-card" aria-labelledby="question-title">
           <div id="result" class="result" tabindex="-1" hidden></div>
-          <div class="question-meta"><span id="question-type"></span><span id="question-topic"></span></div>
+          <div class="question-meta"><span id="question-topic"></span></div>
           <div id="question-content"></div>
           <div class="question-nav">
             <button type="button" class="button secondary" id="prev"><span aria-hidden="true">←</span> Câu trước</button>
@@ -73,7 +67,7 @@
     </section>
     <section id="tai-lieu" aria-labelledby="source-title">
       <div class="section-head"><h2 id="source-title">Tài liệu nguồn</h2>
-        <p>Đối chiếu lời giải theo số trang PDF, tính cả bìa. Một số bài đã được đổi số liệu để luyện tập.</p>
+        <p>Bấm vào tên tài liệu để mở trong thẻ mới. Số trang PDF tính cả bìa. Một số bài đã được đổi số liệu để luyện tập.</p>
         <a href="https://drive.google.com/drive/folders/1xmxfMAPP_1CZrjouDORskpG9leHR9alx" target="_blank" rel="noopener noreferrer">Mở thư mục Google Drive ↗</a>
       </div>
       <div class="sources" id="sources"></div>

@@ -4,33 +4,27 @@ const topics = [
   "Bảo vệ", "An toàn điện", "Chiếu sáng"
 ];
 
-const studocu = "https://www.studocu.com/vn/document/truong-dai-hoc-bach-khoa-ha-noi/he-thong-cung-cap-dien/";
 const sources = [
-  { id: "slides", name: "Bài giảng HTCCĐ", type: "Slide · 442 trang",
-    note: "TS. Nguyễn Đức Tuyên · 11 chương. Tra cứu theo số trang PDF trong từng lời giải, tính cả trang bìa." },
+  { id: "slides", name: "Bài giảng HTCCĐ", type: "PDF · 442 trang", pdf: "./bai-giang-htccd.pdf",
+    note: "TS. Nguyễn Đức Tuyên · 11 chương. Bấm số trang trong lời giải để mở phần tương ứng của bài giảng." },
+  { id: "s80", name: "Ôn tập 80 câu", type: "PDF · 11 trang · Studocu", pdf: "./on-tap-80-cau.pdf",
+    note: "Nguồn điện, phụ tải, mạch ba pha và bài tính trên tuyến A–B–C." },
+  { id: "sa4", name: "Ôn tập trắc nghiệm HTCCĐ A4", type: "PDF · 8 trang · Studocu", pdf: "./on-tap-a4.pdf",
+    note: "Khái niệm lưới điện, sơ đồ cấp điện, kinh tế và chọn thiết bị." },
+  { id: "sample", name: "Bài tập mẫu về tổn thất", type: "PDF · 10 trang · Studocu", pdf: "./bai-tap-ton-that.pdf",
+    note: "Ba dạng bài về công suất, điện năng và điện áp. Các lời giải trên trang dùng kết quả tính lại từ dữ kiện." },
+  { id: "ee", name: "Câu hỏi ôn tập EE3426", type: "PDF · 13 trang · Studocu", pdf: "./on-tap-ee3426.pdf",
+    note: "Phân nhóm và xác định tâm phụ tải, chọn trạm, thiết bị đo lường và bảo vệ." },
+  { id: "y18", name: "Đề cuối kỳ 2018.1", type: "PDF · 3 trang · Studocu", pdf: "./de-cuoi-ky-2018.pdf",
+    note: "Đề 01 về phụ tải tòa nhà và cáp 22 kV. Đề 02 về phân bố bù và kiểm tra sụt áp." },
   { id: "practice", name: "Trắc nghiệm HTCCĐ", type: "Google Drive",
     url: "https://drive.google.com/file/d/1k9C7sVVljFmJhUM8jIkxYGytKFW_yGYN/view",
     note: "Ôn khái niệm phụ tải, sơ đồ, độ tin cậy và các tiêu chí kinh tế." },
   { id: "exam", name: "Đề cuối kỳ 2022.1 · mã 028", type: "Google Drive",
     url: "https://drive.google.com/file/d/19di4P_tLlf1ZZkvT4RVnzNNBKuOrRHPa/view",
     note: "Điện áp nút, bù tối ưu, tổn thất máy biến áp và thiết kế chiếu sáng." },
-  { id: "s80", name: "Ôn tập 80 câu", type: "Studocu · 11 trang",
-    url: studocu + "80cau/78180602",
-    note: "Nguồn điện, phụ tải, mạch ba pha và bài tính trên tuyến A–B–C." },
-  { id: "sa4", name: "Ôn tập trắc nghiệm HTCCĐ A4", type: "Studocu · 8 trang",
-    url: studocu + "htccd-a4-on-tap-trac-nghiem/77040912",
-    note: "Khái niệm lưới điện, sơ đồ cấp điện, kinh tế và chọn thiết bị." },
-  { id: "sample", name: "Bài tập mẫu về tổn thất", type: "Studocu · 10 trang",
-    url: studocu + "bai-tap-mau-htccd-good/99553813",
-    note: "Ba dạng bài về công suất, điện năng và điện áp. Các lời giải trên trang dùng kết quả tính lại từ dữ kiện." },
-  { id: "ee", name: "Câu hỏi ôn tập EE3426", type: "Studocu · 13 trang",
-    url: studocu + "cau-hoi-on-tap-ee3426-phan-tich-va-giai-thich-he-thong-dien/152858065",
-    note: "Phân nhóm và xác định tâm phụ tải, chọn trạm, thiết bị đo lường và bảo vệ." },
-  { id: "y18", name: "Đề cuối kỳ 2018.1", type: "Studocu · 3 trang",
-    url: studocu + "de-thi-cuoi-ky-mon-he-thong-cung-cap-dien-2018/165510286",
-    note: "Đề 01 về phụ tải tòa nhà và cáp 22 kV. Đề 02 về phân bố bù và kiểm tra sụt áp." },
   { id: "sbt", name: "Bài tập cung cấp điện 1", type: "Studocu · Đọc thêm",
-    url: studocu + "bai-tap-cung-cap-dien-1-tinh-toan-phu-tai-va-ton-that-dien-nang/130998766",
+    url: "https://www.studocu.com/vn/document/truong-dai-hoc-bach-khoa-ha-noi/he-thong-cung-cap-dien/bai-tap-cung-cap-dien-1-tinh-toan-phu-tai-va-ton-that-dien-nang/130998766",
     note: "Phụ tải và tổn thất điện năng. Liên kết tham khảo bổ sung." }
 ];
 

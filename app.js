@@ -2,7 +2,6 @@ const byId = id => document.getElementById(id);
 const letters = ["A", "B", "C", "D"];
 const storageKey = "on-tap-htccd:v1";
 const chapterFilter = byId("chapter");
-const typeFilter = byId("type");
 const sourceFilter = byId("source");
 const content = byId("question-content");
 const questionList = byId("navigator");
@@ -16,14 +15,14 @@ function element(tag, text, className) {
   return node;
 }
 
-function matching({ chapter, type, source }) {
+function matching({ chapter, source, reviewType }) {
   return questions.filter(q => (chapter === "all" || String(q.chapter) === chapter) &&
-    (type === "all" || q.type === type) &&
+    (!reviewType || q.type === reviewType) &&
     (source === "all" || (q.reference || "slides") === source));
 }
 
 function newAttempt() {
-  return { chapter: "all", type: "all", source: "all", current: 0, answers: {}, submitted: false };
+  return { chapter: "all", source: "all", current: 0, answers: {}, submitted: false };
 }
 
 function loadAttempt() {
@@ -31,7 +30,11 @@ function loadAttempt() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
     if (!saved) return quiz;
-    const filters = { chapter: saved.chapter, type: saved.type, source: saved.source ?? "all" };
+    const filters = { chapter: saved.chapter, source: saved.source ?? "all" };
+    // Preserve the score of a completed quiz from before the two banks were combined.
+    const oldType = saved.reviewType ?? saved.type;
+    const wasFiltered = oldType === "L" || oldType === "T";
+    if (saved.submitted === true && wasFiltered) filters.reviewType = oldType;
     const available = matching(filters);
     if (!available.length) return quiz;
     Object.assign(quiz, filters);
@@ -42,10 +45,11 @@ function loadAttempt() {
       }
     }
     if (Number.isInteger(saved.current)) {
-      quiz.current = Math.min(Math.max(0, saved.current), available.length - 1);
+      const previous = wasFiltered ? available.filter(q => q.type === oldType) : available;
+      const index = Math.min(Math.max(0, saved.current), previous.length - 1);
+      quiz.current = Math.max(0, available.indexOf(previous[index]));
     }
-    quiz.submitted = saved.submitted === true &&
-      Object.keys(quiz.answers).length === available.length;
+    quiz.submitted = saved.submitted === true;
     return quiz;
   } catch {
     return newAttempt();
@@ -54,7 +58,7 @@ function loadAttempt() {
 
 let attempt = loadAttempt();
 let active = matching(attempt);
-let slideUrl;
+const slides = sources.find(source => source.id === "slides");
 
 function save() {
   try {
@@ -81,7 +85,7 @@ function jumpTarget() {
     const index = (attempt.current + offset) % active.length;
     const q = active[index];
     const selected = attempt.answers[q.id];
-    if (attempt.submitted ? selected !== q.answer : selected === undefined) return index;
+    if (attempt.submitted ? selected !== undefined && selected !== q.answer : selected === undefined) return index;
   }
   return -1;
 }
@@ -94,7 +98,7 @@ function renderProgress() {
   progress.value = attempt.submitted ? score : answered;
   byId("progress-title").textContent = attempt.submitted ? "Xem lại bài" : "Tiến độ";
   const progressText = attempt.submitted
-    ? `${score} đúng · ${active.length - score} sai`
+    ? `${score} đúng · ${answered - score} sai · ${active.length - answered} bỏ trống`
     : `${answered} / ${active.length} câu đã trả lời`;
   progress.setAttribute("aria-label", progressText);
   byId("progress-text").textContent = progressText;
@@ -105,11 +109,12 @@ function renderProgress() {
   jump.onclick = () => goTo(target);
   questionList.replaceChildren(...active.map((q, index) => {
     const choice = attempt.answers[q.id];
-    const status = attempt.submitted ? (choice === q.answer ? "đúng" : "sai")
-      : choice === undefined ? "chưa trả lời" : "đã trả lời";
+    const skipped = choice === undefined;
+    const status = attempt.submitted ? (skipped ? "bỏ trống" : choice === q.answer ? "đúng" : "sai")
+      : skipped ? "chưa trả lời" : "đã trả lời";
     const number = element("button", String(index + 1), "number");
-    if (choice !== undefined) number.classList.add("answered");
-    if (attempt.submitted) number.classList.add(choice === q.answer ? "correct" : "incorrect");
+    if (attempt.submitted) number.classList.add(skipped ? "skipped" : choice === q.answer ? "correct" : "incorrect");
+    else if (!skipped) number.classList.add("answered");
     number.type = "button";
     number.setAttribute("aria-label", `Câu ${index + 1}, ${status}`);
     if (index === attempt.current) number.setAttribute("aria-current", "step");
@@ -122,10 +127,9 @@ function renderProgress() {
     questionList.scrollTop = current.offsetTop - questionList.clientHeight / 2;
   }
   submitButton.textContent = attempt.submitted ? "Làm lại bài này" : "Nộp bài";
-  submitButton.disabled = !attempt.submitted && answered < active.length;
   byId("submit-note").textContent = attempt.submitted
     ? "Chọn từng câu để xem lại lời giải."
-    : answered < active.length ? "Trả lời đủ số câu để mở nút nộp bài." : "Bài luyện đã sẵn sàng để nộp.";
+    : "Bạn có thể nộp bất cứ lúc nào. Câu bỏ trống được 0 điểm.";
 }
 
 function sourceLink(label, url) {
@@ -136,25 +140,29 @@ function sourceLink(label, url) {
   return link;
 }
 
+function referenceLink(source, pages) {
+  const name = source.id === "slides" ? "Bài giảng" : source.name;
+  const label = pages ? `${name} · Trang PDF ${pages}` : name;
+  const page = parseInt(pages, 10);
+  const url = source.pdf && page ? `${source.pdf}#page=${page}` : source.pdf ?? source.url;
+  return sourceLink(label, url);
+}
+
 function renderExplanation(q) {
   const explanation = element("section", null, "explanation");
-  const correct = attempt.answers[q.id] === q.answer;
-  if (!correct) explanation.classList.add("mistake");
-  explanation.append(element("h4", correct ? "Bạn trả lời đúng" : `Đáp án đúng là ${letters[q.answer]}`),
-    element("p", q.explanation));
-  const references = element("div", null, "references");
-  const label = `Bài giảng · Trang PDF ${q.pages}`;
-  if (slideUrl) {
-    references.append(sourceLink(label, slideUrl + "#page=" + parseInt(q.pages, 10)));
-  } else {
-    const link = element("a", label);
-    link.href = "#source-slides";
-    references.append(link);
+  const selected = attempt.answers[q.id];
+  let heading = "Bạn trả lời đúng";
+  if (selected !== q.answer) {
+    const skipped = selected === undefined;
+    explanation.classList.add(skipped ? "skipped" : "mistake");
+    heading = `${skipped ? "Câu bỏ trống · " : ""}Đáp án đúng là ${letters[q.answer]}`;
   }
+  explanation.append(element("h4", heading), element("p", q.explanation));
+  const references = element("div", null, "references");
+  references.append(referenceLink(slides, q.pages));
   if (q.reference) {
     const source = sources.find(item => item.id === q.reference);
-    const pageLabel = q.sourcePages ? ` · Trang PDF ${q.sourcePages}` : "";
-    references.append(sourceLink(source.name + pageLabel, source.url));
+    references.append(referenceLink(source, q.sourcePages));
   }
   explanation.append(references);
   content.append(explanation);
@@ -163,7 +171,6 @@ function renderExplanation(q) {
 function render() {
   const q = active[attempt.current];
   const pos = attempt.current + 1;
-  byId("question-type").textContent = q.type === "L" ? "Lý thuyết" : "Tính toán";
   byId("question-topic").textContent = `Ch. ${q.chapter} · ${topics[q.chapter - 1]}`;
   const title = element("h3", `Câu ${pos}/${active.length}. ${q.prompt}`);
   title.id = "question-title";
@@ -209,7 +216,7 @@ function render() {
 }
 
 function selectedFilters() {
-  return { chapter: chapterFilter.value, type: typeFilter.value, source: sourceFilter.value };
+  return { chapter: chapterFilter.value, source: sourceFilter.value };
 }
 
 function updateFilterStatus() {
@@ -219,14 +226,13 @@ function updateFilterStatus() {
   let message = `Đang luyện ${active.length} câu.`;
   if (attempt.submitted) message = `Đã nộp bài gồm ${active.length} câu.`;
   if (pending) message = `${count} câu phù hợp. Bấm Tạo bài luyện để áp dụng.`;
-  if (!count) message = "Chưa có câu phù hợp. Hãy đổi dạng câu, chủ đề hoặc nguồn.";
+  if (!count) message = "Chưa có câu phù hợp. Hãy đổi chủ đề hoặc nguồn.";
   byId("filter-status").textContent = message;
   byId("setup").querySelector("button").disabled = count === 0;
 }
 
 function resetFilters() {
   chapterFilter.value = attempt.chapter;
-  typeFilter.value = attempt.type;
   sourceFilter.value = attempt.source;
   updateFilterStatus();
 }
@@ -249,34 +255,12 @@ function requestQuiz() {
   }
 }
 
-function attachSlides(card) {
-  const file = element("input");
-  file.type = "file";
-  file.accept = "application/pdf";
-  file.hidden = true;
-  const choose = element("button", "Chọn PDF trên máy", "jump");
-  choose.type = "button";
-  const viewer = element("div");
-  choose.addEventListener("click", () => file.click());
-  file.addEventListener("change", () => {
-    const pdf = file.files[0];
-    if (!pdf || pdf.type !== "application/pdf") return;
-    if (slideUrl) URL.revokeObjectURL(slideUrl);
-    slideUrl = URL.createObjectURL(pdf);
-    viewer.replaceChildren(sourceLink("Mở bài giảng ↗", slideUrl));
-    choose.textContent = "Đổi tệp PDF";
-    if (attempt.submitted) render();
-  });
-  card.append(file, choose, viewer, element("small", "Chọn Slide thầy Tuyên để mở đúng trang từ lời giải. Tệp chỉ dùng trong tab này."));
-}
-
 function sourceCard(source) {
   const card = element("article", null, "source");
   card.id = `source-${source.id}`;
   const heading = element("h3");
-  heading.append(source.url ? sourceLink(source.name + " ↗", source.url) : source.name);
+  heading.append(sourceLink(source.name + " ↗", source.pdf ?? source.url));
   card.append(element("p", source.type, "source-type"), heading, element("p", source.note, "description"));
-  if (source.id === "slides") attachSlides(card);
   const count = matching({ ...newAttempt(), source: source.id }).length;
   if (count) {
     const name = source.id === "slides" ? "Chỉ từ bài giảng" : source.name;
@@ -285,7 +269,6 @@ function sourceCard(source) {
     train.type = "button";
     train.addEventListener("click", () => {
       chapterFilter.value = "all";
-      typeFilter.value = "all";
       sourceFilter.value = source.id;
       requestQuiz();
     });
@@ -296,8 +279,6 @@ function sourceCard(source) {
 
 topics.forEach((topic, index) => chapterFilter.add(new Option(`Chương ${index + 1} · ${topic}`, index + 1)));
 byId("total-count").textContent = questions.length;
-byId("theory-count").textContent = questions.filter(q => q.type === "L").length;
-byId("calc-count").textContent = questions.filter(q => q.type === "T").length;
 byId("sources").replaceChildren(...sources.map(sourceCard));
 byId("setup").addEventListener("change", updateFilterStatus);
 byId("setup").addEventListener("submit", event => {
@@ -314,7 +295,7 @@ submitButton.addEventListener("click", () => {
   if (attempt.submitted) {
     resetFilters();
     start(selectedFilters());
-  } else if (Object.keys(attempt.answers).length === active.length) {
+  } else {
     attempt.submitted = true;
     resetFilters();
     goTo(0);

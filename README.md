@@ -2,13 +2,13 @@
 
 [Trang luyện tập](https://vinhvu.io.vn/on-tap-htccd/)
 
-Ngân hàng gồm 100 câu thuộc 11 chương, trong đó có 45 câu lý thuyết và 55 bài tính. Bạn có thể làm trọn bộ, lọc theo chương, dạng câu hoặc luyện riêng một tài liệu. Trả lời hết bài rồi chọn **Nộp bài** để xem điểm, lời giải và nguồn đối chiếu. Nút **Đến câu sai tiếp theo** giúp xem lại các câu cần ôn.
+Ngân hàng gộp 100 câu lý thuyết và tính toán của 11 chương vào một bộ. Bạn có thể lọc theo chương hoặc tài liệu. Chọn **Nộp bài** bất cứ lúc nào để xem điểm và lời giải của tất cả các câu. Điểm tính trên tổng số câu của bài luyện. Câu bỏ trống được 0 điểm và được thống kê riêng. Nút **Đến câu sai tiếp theo** chỉ chuyển đến những câu đã chọn sai.
 
 ## Tài liệu
 
-Bài giảng 442 trang của TS. Nguyễn Đức Tuyên, bộ trắc nghiệm và đề cuối kỳ 2022.1 trên Google Drive, hai bộ ôn 80 câu và A4, bài tập mẫu về tổn thất, câu hỏi EE3426 và đề 2018.1. Mục **Tài liệu nguồn** trên web có liên kết gốc. Các câu được biên soạn lại, một số bài dùng số liệu mới. Số trang tính từ trang đầu của tệp PDF.
+Trong **Tài liệu nguồn**, bấm tên tài liệu để mở trực tiếp PDF bài giảng của TS. Nguyễn Đức Tuyên, bộ 80 câu, bộ A4, bài tập mẫu về tổn thất, câu hỏi EE3426 hoặc đề cuối kỳ 2018.1. Các tài liệu chỉ có liên kết Drive hoặc Studocu vẫn mở trên trang nguồn.
 
-Chọn bản PDF bài giảng trên máy ở mục **Tài liệu nguồn** để mở trang tham chiếu từ lời giải trong cùng phiên. Trình duyệt chỉ đọc tệp tại máy. Tiến độ lưu theo trình duyệt trên thiết bị hiện tại.
+Bấm số trang trong lời giải để mở PDF ở trang đầu tiên được dẫn nếu trình xem hỗ trợ `#page=`. Số trang tính cả bìa. Các câu được biên soạn lại, một số bài dùng số liệu mới. Tiến độ được lưu theo trình duyệt trên thiết bị hiện tại.
 
 ## Chạy cục bộ
 
